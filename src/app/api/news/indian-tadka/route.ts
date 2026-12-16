@@ -102,7 +102,7 @@ export async function GET(req: Request) {
         title: item.title,
         description: cleanDescription,
         content: item.contentSnippet || item.content || cleanDescription,
-        url: item.link,
+        url: item.link?.trim(),
         urlToImage: imageUrl,
         publishedAt: item.isoDate || item.pubDate,
       };
