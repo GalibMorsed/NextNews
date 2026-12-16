@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useRef, useEffect, type ReactNode } from "react";
+import {
+  useMemo,
+  useState,
+  useRef,
+  useEffect,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
 import { saveNote } from "../services/notesService";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -84,6 +92,8 @@ const sanitizeNoteHtml = (html: string) => {
     .replace(/javascript:/gi, "");
 };
 
+const emptySubscribe = () => () => {};
+
 export default function AddNoteButton({
   title,
   link,
@@ -98,6 +108,11 @@ export default function AddNoteButton({
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
   const [isMobile, setIsMobile] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const [faviconUnavailable, setFaviconUnavailable] = useState(false);
@@ -309,14 +324,16 @@ export default function AddNoteButton({
         {resolvedButtonLabel}
       </button>
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 bg-black/40 backdrop-blur-sm"
-          >
+      {isClient &&
+        createPortal(
+          <AnimatePresence>
+            {isOpen && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 bg-black/40 backdrop-blur-sm"
+              >
             <motion.div
               variants={isMobile ? mobileVariants : desktopVariants}
               initial="initial"
@@ -559,9 +576,11 @@ export default function AddNoteButton({
                 </div>
               )}
             </motion.div>
-          </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
     </>
   );
 }

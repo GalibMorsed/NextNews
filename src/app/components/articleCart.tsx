@@ -37,7 +37,7 @@ export default function ArticleCard({
   showAiSummaryPromo = false,
 }: ArticleCardProps) {
   return (
-    <article className="flex flex-col bg-white dark:bg-slate-800 rounded-2xl shadow-[0_2px_12px_-4px_rgba(15,23,42,0.08)] dark:shadow-[0_6px_24px_-6px_rgba(0,0,0,0.5)] hover:shadow-[0_18px_36px_-12px_rgba(15,23,42,0.16)] dark:hover:shadow-[0_22px_42px_-12px_rgba(0,0,0,0.7)] hover:-translate-y-0.5 transition-all duration-300 overflow-visible group border border-slate-200/80 dark:border-slate-700/80">
+    <article className="flex flex-col bg-white dark:bg-slate-800 rounded-2xl shadow-[0_2px_12px_-4px_rgba(15,23,42,0.08)] dark:shadow-[0_6px_24px_-6px_rgba(0,0,0,0.5)] hover:shadow-[0_18px_36px_-12px_rgba(15,23,42,0.16)] dark:hover:shadow-[0_22px_42px_-12px_rgba(0,0,0,0.7)] transition-shadow duration-300 overflow-visible group border border-slate-200/80 dark:border-slate-700/80">
       <div className="relative flex flex-1 flex-col">
         <Link
           href={`/article/${encodeArticleId(article.url)}`}
