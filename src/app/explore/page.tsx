@@ -1,5 +1,6 @@
 "use client";
 
+import ArticleShareButton from "@/app/components/articleShareButton";
 import Link from "next/link";
 import {
   useEffect,
@@ -629,7 +630,8 @@ export default function ExplorePage() {
                               {formatRelativeTime(heroArticle.publishedAt)}
                             </span>
                           </div>
-                          <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
+                          <ArticleShareButton article={heroArticle} />
+                          <div className="absolute bottom-0 left-0 right-0 p-6 pr-16 sm:p-8 sm:pr-16">
                             <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[var(--primary)] uppercase tracking-wider">
                               <div className="h-1.5 w-1.5 rounded-full bg-[var(--primary)] animate-pulse" />
                               {heroArticle.source.name}
@@ -733,7 +735,8 @@ export default function ExplorePage() {
                                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                               />
                               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 to-transparent" />
-                              <div className="absolute bottom-3 left-4">
+                              <ArticleShareButton article={article} />
+                              <div className="absolute bottom-3 left-4 right-14 truncate">
                                 <span className="rounded-lg bg-[var(--primary)]/90 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
                                   {article.source.name}
                                 </span>

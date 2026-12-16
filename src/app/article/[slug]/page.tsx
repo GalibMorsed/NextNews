@@ -1,3 +1,4 @@
+import ArticleShareButton from "@/app/components/articleShareButton";
 import { decodeArticleId } from "@/lib/articleUtils";
 import { extractArticleContent } from "@/lib/articleParser";
 import AddNoteButton from "@/app/components/addNoteButton";
@@ -40,7 +41,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const url = decodeArticleId(slug);
 
-  if (!url) {
+  if (!URL.canParse(url) || !/^https?:\/\//i.test(url)) {
     return {
       title: "Article | Antigravity News",
       description: "Read the full story on Antigravity News.",
@@ -66,15 +67,11 @@ export default async function ArticlePage({ params }: PageProps) {
   const { slug } = await params;
   const url = decodeArticleId(slug);
 
-  if (!url) {
+  if (!URL.canParse(url) || !/^https?:\/\//i.test(url)) {
     redirect("/");
   }
 
   const extractedArticle = await extractArticleContent(url);
-
-  if (!extractedArticle) {
-    redirect(url);
-  }
 
   const extractedContent = extractedArticle?.content?.trim() || "";
   const articleContent =
@@ -83,7 +80,7 @@ export default async function ArticlePage({ params }: PageProps) {
       ? extractedContent
       : extractedArticle?.excerpt?.trim() ||
         "Open the original journal source to read the full story.";
-  const articleTitle = extractedArticle?.title || "Article";
+  const articleTitle = extractedArticle?.title || "Article preview unavailable";
   const articleDescription = extractedArticle?.excerpt?.trim() || "";
   const hasReadableArticleContent = articleContent.length > 0;
   const shouldShowDescription =
@@ -91,7 +88,10 @@ export default async function ArticlePage({ params }: PageProps) {
     hasReadableArticleContent &&
     !isDuplicateDescription(articleDescription, articleContent);
   const articleImage = extractedArticle?.image || null;
-  const articlePublishedAt = extractedArticle?.publishedTime || null;
+  const publishedTime = extractedArticle?.publishedTime;
+  const articlePublishedAt = publishedTime && Number.isFinite(Date.parse(publishedTime))
+    ? publishedTime
+    : null;
   const sourceName =
     extractedArticle?.siteName || new URL(url).hostname.replace(/^www\./, "");
   const wordCount = hasReadableArticleContent
@@ -119,7 +119,8 @@ export default async function ArticlePage({ params }: PageProps) {
       <article className="w-full px-4 py-8 md:py-12">
         <div className="max-w-4xl mx-auto">
           {!articleImage && (
-            <div className="mb-6">
+            <div className="relative mb-6 pr-14 [&>button]:bottom-0 [&>button]:right-0 [&>button]:drop-shadow-none">
+              <ArticleShareButton article={{ title: articleTitle, url }} />
               <Topbar
                 isOverlay={false}
                 article={{
@@ -140,6 +141,7 @@ export default async function ArticlePage({ params }: PageProps) {
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/60" />
+              <ArticleShareButton article={{ title: articleTitle, url }} />
               <div className="absolute top-4 left-0 right-0 z-10">
                 <Topbar
                   isOverlay={true}
@@ -205,12 +207,12 @@ export default async function ArticlePage({ params }: PageProps) {
                 />
               </div>
             </div>
-            <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-              <Calendar size={14} />
-              <span className="font-medium tracking-tight">
-                {formattedDate}
-              </span>
-            </div>
+            {articlePublishedAt && (
+              <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+                <Calendar size={14} />
+                <span className="font-medium tracking-tight">{formattedDate}</span>
+              </div>
+            )}
             <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
               <Clock size={14} />
               <span>{readTime} min read</span>
