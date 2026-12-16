@@ -306,7 +306,7 @@ export default function NewsFeedWithLoadMore({
                 title: article.title ?? "Untitled article",
                 description:
                   article.description ?? "No description available.",
-                url: article.url ?? "",
+                url: article.url?.trim() ?? "",
                 urlToImage: article.urlToImage ?? null,
                 publishedAt: article.publishedAt ?? "",
                 content: article.content ?? null,
