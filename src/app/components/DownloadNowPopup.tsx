@@ -134,65 +134,61 @@ export default function DownloadNowPopup() {
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          initial={{ opacity: 0, y: -40 }}
+          initial={{ opacity: 0, y: -24 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -30 }}
-          transition={{ type: "spring", stiffness: 380, damping: 26 }}
-          className="fixed top-5 inset-x-0 z-[9999] flex justify-center px-4 pointer-events-none"
+          exit={{ opacity: 0, y: -20 }}
+          transition={{ type: "spring", stiffness: 420, damping: 30 }}
+          className="fixed top-3 inset-x-0 z-[9999] flex justify-center px-3 sm:px-4 pointer-events-none"
         >
           <motion.div
             drag
             dragElastic={0.2}
             dragMomentum={false}
             onDragEnd={handleDragEnd}
-            className="pointer-events-auto flex items-start sm:items-center gap-3.5 sm:gap-5 p-3.5 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 rounded-[20px] shadow-[0_12px_36px_-6px_rgba(0,0,0,0.1)] dark:shadow-[0_12px_36px_-6px_rgba(0,0,0,0.4)] backdrop-blur-md w-full max-w-sm sm:max-w-xl sm:pr-5 cursor-grab active:cursor-grabbing select-none"
+            className="pointer-events-auto flex items-center justify-between gap-2.5 px-2.5 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/85 border border-slate-200/90 dark:border-slate-700/80 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.12)] dark:shadow-[0_10px_28px_-6px_rgba(0,0,0,0.65)] backdrop-blur-xl w-full max-w-[360px] sm:max-w-[420px] cursor-grab active:cursor-grabbing select-none"
           >
-            {/* Logo container */}
-            <div className="h-11 w-11 shrink-0 rounded-xl border border-slate-100 bg-white p-1.5 flex items-center justify-center dark:border-slate-800 dark:bg-slate-950 shadow-sm mt-0.5 sm:mt-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/logo1.png"
-                alt="NextNews Logo"
-                className="h-full w-full object-contain rounded-md"
-              />
-            </div>
+            <div className="flex items-center gap-2 min-w-0">
+              {/* Close button */}
+              <button
+                type="button"
+                onClick={handleClose}
+                className="h-6 w-6 shrink-0 rounded-md flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 transition-colors duration-200 cursor-pointer"
+                aria-label="Dismiss download banner"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
 
-            {/* Info & Button container */}
-            <div className="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
-              {/* Texts info */}
-              <div className="min-w-0 text-left">
-                <h4 className="text-[14px] font-extrabold text-slate-900 dark:text-slate-50 leading-snug">
-                  Get NextNews on the App
-                </h4>
-                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 leading-normal">
-                  Faster. Smarter. All in one place.
-                </p>
+              {/* App icon */}
+              <div className="h-6 w-6 shrink-0 rounded-md border border-slate-200/90 dark:border-slate-700/80 bg-white/95 dark:bg-slate-950 p-0.5 flex items-center justify-center shadow-xs">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logo1.png"
+                  alt="NextNews Logo"
+                  className="h-full w-full object-contain rounded-[4px]"
+                />
               </div>
 
-              {/* Action button */}
-              <div className="flex sm:block justify-start">
-                <button
-                  type="button"
-                  onClick={handleDownload}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-100 bg-blue-50/50 hover:bg-blue-100/60 px-4 py-2.5 text-[12px] font-bold text-blue-600 transition duration-300 dark:border-blue-900/40 dark:bg-blue-950/30 dark:hover:bg-blue-900/50 dark:text-blue-400 cursor-pointer w-full sm:w-auto"
-                >
-                  <span>Download Now</span>
-                  <LottiePlayer
-                    src="/personalization/download.json"
-                    className="h-5 w-5"
-                  />
-                </button>
-              </div>
+              {/* Minimal prompt label */}
+              <p className="text-[12.5px] font-medium text-slate-700 dark:text-slate-200 truncate">
+                Install{" "}
+                <span className="font-semibold text-slate-900 dark:text-white">
+                  NextNews
+                </span>{" "}
+                app
+              </p>
             </div>
 
-            {/* Close button */}
+            {/* Compact CTA button */}
             <button
               type="button"
-              onClick={handleClose}
-              className="p-1 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-350 transition-colors duration-200 cursor-pointer mt-0.5 sm:mt-0 self-start sm:self-center"
-              aria-label="Dismiss download banner"
+              onClick={handleDownload}
+              className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg border border-blue-500/15 bg-blue-500/10 hover:bg-blue-500/20 px-2.5 py-1 text-[11.5px] font-semibold text-blue-600 transition-colors duration-200 dark:border-blue-400/20 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 dark:text-blue-400 cursor-pointer"
             >
-              <X className="h-4.5 w-4.5" />
+              <span>Get App</span>
+              <LottiePlayer
+                src="/personalization/download.json"
+                className="h-4 w-4"
+              />
             </button>
           </motion.div>
         </motion.div>

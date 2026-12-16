@@ -202,13 +202,18 @@ export async function extractArticleContent(url: string): Promise<ExtractedArtic
       rawTitle.replace(/ - .*$/, "").replace(/ \| .*$/, "").trim()
     );
 
-    // 2. Try to find image (OG image)
-    const imageMatch = html.match(/<meta[^>]*property="og:image"[^>]*content="([^"]+)"/i) ||
-                      html.match(/<meta[^>]*name="twitter:image"[^>]*content="([^"]+)"/i);
-    const image = imageMatch ? imageMatch[1] : null;
-
-    const sourceMatch = html.match(/<meta[^>]*property="og:site_name"[^>]*content="([^"]+)"/i);
-    const siteName = sourceMatch ? sourceMatch[1] : new URL(url).hostname.replace("www.", "");
+    const metadata = new Map<string, string>();
+    for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
+      const key = tag.match(/\s(?:property|name)\s*=\s*["']([^"']+)["']/i)?.[1];
+      const value = tag.match(/\scontent\s*=\s*(["'])([\s\S]*?)\1/i)?.[2];
+      if (key && value) metadata.set(key.toLowerCase(), decodeHtmlEntities(value.trim()));
+    }
+    const imagePath = metadata.get("og:image") || metadata.get("twitter:image");
+    const base = response.url || url;
+    const imageUrl = imagePath && URL.canParse(imagePath, base) ? new URL(imagePath, base) : null;
+    const image = imageUrl && /^https?:$/.test(imageUrl.protocol) ? imageUrl.href : null;
+    const siteName = metadata.get("og:site_name") || new URL(url).hostname.replace("www.", "");
+    const description = metadata.get("og:description") || metadata.get("description") || "";
 
     // 4. Try to find published date
     const dateMatch = html.match(/<meta[^>]*property="article:published_time"[^>]*content="([^"]+)"/i) ||
@@ -221,7 +226,7 @@ export async function extractArticleContent(url: string): Promise<ExtractedArtic
     const pMatches = html.match(/<p[^>]*>([\s\S]*?)<\/p>/gi);
     
     if (!pMatches) {
-      return { title, content: "", excerpt: "", siteName, image };
+      return { title, content: "", excerpt: description, siteName, image, publishedTime };
     }
 
     const cleanedParagraphs = pMatches
@@ -239,7 +244,8 @@ export async function extractArticleContent(url: string): Promise<ExtractedArtic
       return {
         title,
         content: "",
-        excerpt: "",
+        excerpt: description,
+        publishedTime,
         siteName,
         image,
       };
